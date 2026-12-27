@@ -792,7 +792,7 @@ class EspnClient:
         team_id = self._team_id_from_espn_ref(ref or "") if ref else None
         if isinstance(team.get("id"), (str, int)):
             team_id = str(team.get("id"))
-        team_name = team.get("displayName") or team.get("abbreviation") or team.get("name")
+        team_name = team.get("displayName") or team.get("name") or team.get("abbreviation")
         if ref and (not team_name or not team_id):
             team_data = await self._get(ref)
             if team_data:
@@ -802,9 +802,10 @@ class EspnClient:
                     else team_id or self._team_id_from_espn_ref(ref)
                 )
                 team_name = (
-                    team_data.get("abbreviation")
+                    team_data.get("displayName")
+                    or team_data.get("name")
                     or team_data.get("shortDisplayName")
-                    or team_data.get("displayName")
+                    or team_data.get("abbreviation")
                     or team_name
                 )
         return team_id, str(team_name) if team_name else None
