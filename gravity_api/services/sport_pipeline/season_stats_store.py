@@ -205,6 +205,22 @@ async def upsert_season_stat_lines(
                 except asyncpg.UndefinedTableError:
                     pass
 
+    row_sport = sport or (lines[0].league if lines else None)
+    if row_sport:
+        try:
+            from gravity_api.services.current_team import (
+                apply_current_team_from_season_lines,
+            )
+
+            await apply_current_team_from_season_lines(
+                conn,
+                athlete_id=athlete_id,
+                sport=row_sport,
+                lines=lines,
+            )
+        except Exception:
+            pass
+
     return written
 
 

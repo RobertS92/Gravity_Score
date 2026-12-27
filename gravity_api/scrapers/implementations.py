@@ -777,6 +777,22 @@ class EspnRosterScraper(BaseMicroScraper):
         profile = await espn.get_athlete_profile(str(espn_id), ctx.sport)
         fields = dict(profile.get("identity") or {})
         fields["espn_id"] = espn_id
+        # Unscoped profiles can lag a signing. Prefer the current-season team
+        # (LeBron 2026-27 → Philadelphia) over a stale prior-club label.
+        try:
+            from datetime import date as _date
+
+            from gravity_api.scrapers.season_calendar import current_season_year
+
+            year = current_season_year(ctx.sport, _date.today())
+            _team_id, season_team = await espn.resolve_season_team(
+                str(espn_id), ctx.sport, year
+            )
+            if season_team:
+                fields["team"] = season_team
+                fields.setdefault("college", season_team)
+        except Exception:
+            pass
         return self._result(scraper_key, fields=fields, confidence=0.92)
 
 

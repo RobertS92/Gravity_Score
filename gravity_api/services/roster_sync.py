@@ -14,6 +14,7 @@ import asyncpg
 
 from gravity_api.scrapers.clients.espn import EspnClient, normalize_sport
 from gravity_api.scrapers.observations import seed_raw_from_roster_if_missing
+from gravity_api.services.current_team import refresh_raw_roster_identity
 from gravity_api.scrapers.roster.roster_diff import SnapshotRow, compute_roster_changes
 from gravity_api.scrapers.roster.school_index import (
     all_sports_in_index,
@@ -312,6 +313,13 @@ async def sync_team_roster(
                 conn, athlete_id=aid, fields=seed_fields
             ):
                 seeded += 1
+            else:
+                # Existing scrape rows must pick up the current roster team.
+                # Seed-once left raw.team / college on the prior club after
+                # athletes.school had already moved (or failed to move).
+                await refresh_raw_roster_identity(
+                    conn, athlete_id=aid, fields=seed_fields
+                )
 
             snap_row = SnapshotRow(
                 athlete_id=aid,

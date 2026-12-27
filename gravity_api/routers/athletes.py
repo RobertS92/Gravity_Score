@@ -346,6 +346,12 @@ async def get_athlete(athlete_id: str, db: asyncpg.Connection = Depends(get_db))
         )
 
     athlete_dict = dict(athlete)
+    try:
+        from gravity_api.services.current_team import overlay_current_team_on_athlete
+
+        athlete_dict = await overlay_current_team_on_athlete(db, athlete_dict)
+    except Exception:
+        pass
 
     # Resolve the team_id for the athlete's school+sport so the FE can
     # offer a "favorite this program" toggle on the profile.

@@ -47,6 +47,7 @@ def test_derive_rates_from_counts():
 async def test_upsert_season_stat_lines_writes_eav_and_team_season():
     conn = MagicMock()
     conn.execute = AsyncMock(return_value="OK")
+    conn.fetchrow = AsyncMock(return_value=None)
     # asyncpg transaction context manager
     tx = MagicMock()
     tx.__aenter__ = AsyncMock(return_value=None)
